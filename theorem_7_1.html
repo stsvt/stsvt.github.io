@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Теорема 7.1: єдиний перпендикуляр</title>
+<meta name="claude:search" content="Інтерактивна симуляція з геометрії про перпендикуляр з точки до прямої. Можна рухати точку, нахиляти пряму та пробувати провести другий перпендикуляр.">
+<style>
+:root{--bg:#f3f6fb;--paper:#fff;--ink:#17233b;--blue:#2457c5;--ok:#137a55;--bad:#b4442c;--grid:#dde5f2;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151f;--paper:#171f2e;--ink:#e8eefb;--blue:#8db0ff;--ok:#62d3a6;--bad:#ff9b82;--grid:#263148}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151f;--paper:#171f2e;--ink:#e8eefb;--blue:#8db0ff;--ok:#62d3a6;--bad:#ff9b82;--grid:#263148}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px}
+h1{font-size:1.35rem;margin:0 0 4px}
+p{margin:0 0 12px}
+svg{display:block;width:100%;background:var(--paper);border:1px solid var(--grid);border-radius:8px;touch-action:none}
+svg text{fill:var(--ink);font:600 18px system-ui,sans-serif}
+.pt{cursor:grab}
+label{display:flex;gap:12px;align-items:center;margin-top:12px}
+label span{width:9.5em}
+input{flex:1;accent-color:var(--blue)}
+button{margin-top:14px;padding:10px 16px;font:inherit;border:0;border-radius:6px;background:var(--blue);color:var(--paper);cursor:pointer}
+#msg{margin-top:12px;font-weight:600;min-height:3em}
+</style>
+</head>
+<body>
+<main>
+<svg id="s" viewBox="0 0 600 400" role="img" aria-label="Точка A, пряма a та пряма AK">
+<line id="a" stroke="var(--ink)" stroke-width="2"/>
+<line id="k" stroke-width="3"/>
+<path id="r" fill="none" stroke="var(--ok)" stroke-width="2"/>
+<circle id="K" class="pt" r="10" fill="var(--blue)"/>
+<circle id="H" r="6" fill="var(--ok)" pointer-events="none"/>
+<circle id="A" class="pt" r="10" fill="var(--ink)"/>
+<text id="tA">A</text><text id="tK">K</text><text id="ta">a</text><text id="tH">H</text>
+</svg>
+<button id="b">Провести перпендикуляр</button>
+</main>
+<script>
+const $=id=>document.getElementById(id), set=(id,o)=>{for(const k in o)$(id).setAttribute(k,o[k])};
+let A={x:260,y:90}, s=120, deg=0, drag=null, anim=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function geo(){
+  const t=deg*Math.PI/180, u={x:Math.cos(t),y:Math.sin(t)}, O={x:300,y:270};
+  const n={x:-u.y,y:u.x};
+  let d=(A.x-O.x)*n.x+(A.y-O.y)*n.y;
+  if(Math.abs(d)<35){const e=(d>0?35:-35)-d;A={x:A.x+e*n.x,y:A.y+e*n.y};d+=e}
+  const p=(A.x-O.x)*u.x+(A.y-O.y)*u.y;
+  return {u,n,O,d,H:{x:O.x+p*u.x,y:O.y+p*u.y}};
+}
+function draw(){
+  const {u,n,O,d,H}=geo();
+  s=clamp(s,(20-H.x)/u.x,(580-H.x)/u.x);
+  if(Math.abs(s)<4)s=0;
+  const K={x:H.x+s*u.x,y:H.y+s*u.y};
+  const ang=s?Math.atan2(Math.abs(d),Math.abs(s))*180/Math.PI:90;
+  const col=s?'var(--bad)':'var(--ok)';
+  set('a',{x1:O.x-400*u.x,y1:O.y-400*u.y,x2:O.x+400*u.x,y2:O.y+400*u.y});
+  const l=Math.hypot(K.x-A.x,K.y-A.y), v={x:(K.x-A.x)/l,y:(K.y-A.y)/l};
+  set('k',{x1:A.x-60*v.x,y1:A.y-60*v.y,x2:K.x+60*v.x,y2:K.y+60*v.y,stroke:col});
+  const side=d>0?1:-1, q=16;
+  set('r',{visibility:s?'hidden':'visible',d:`M${H.x+side*q*n.x} ${H.y+side*q*n.y} l${q*u.x} ${q*u.y} l${-side*q*n.x} ${-side*q*n.y}`});
+  set('A',{cx:A.x,cy:A.y});set('K',{cx:K.x,cy:K.y});
+  set('H',{cx:H.x,cy:H.y});
+  set('tH',{x:H.x-24,y:H.y+(d>0?26:-12)});
+  set('tK',{visibility:s?'visible':'hidden'});
+  set('tA',{x:A.x-28,y:A.y});set('tK',{x:K.x+8,y:K.y-14});
+  set('ta',{x:560,y:O.y+260*u.y/u.x-10});
+}
+function stop(){cancelAnimationFrame(anim)}
+$('b').onclick=()=>{
+  stop();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s=0;draw();return}
+  const step=()=>{s*=.9;draw();if(s)anim=requestAnimationFrame(step)};step();
+};
+const pos=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('s').getScreenCTM().inverse());return{x:clamp(p.x,30,570),y:clamp(p.y,20,380)}};
+for(const id of ['A','K'])$(id).onpointerdown=e=>{stop();drag=id;$('s').setPointerCapture(e.pointerId)};
+$('s').onpointermove=e=>{
+  if(!drag)return;
+  const p=pos(e);
+  if(drag==='A')A=p;else{const {u,H}=geo();s=(p.x-H.x)*u.x+(p.y-H.y)*u.y}
+  draw();
+};
+$('s').onpointerup=$('s').onpointercancel=()=>drag=null;
+draw();
+</script>
+</body>
+</html>
