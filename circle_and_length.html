@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="uk">
 <head>
@@ -15,14 +16,18 @@ svg{display:block;width:100%;max-height:calc(100vh - 210px);min-height:250px;tou
 svg text{font:600 17px system-ui,sans-serif;fill:#1E293B}
 .grab{fill:none;stroke:transparent;stroke-width:30;cursor:grab;pointer-events:stroke}
 .handle{cursor:grab}
-.draw{stroke-dasharray:1;animation:draw .6s ease-out}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:1;animation:draw .6s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .val{font-size:24px;font-weight:700;text-align:center;min-height:34px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<div class="row"><button id="t1" class="on">Коло: r і d</button><button id="t2">Довжина кола</button></div>
+<div class="row">
+<button id="t1" class="on">Коло: r і d</button>
+<button id="t2">Довжина кола</button>
+</div>
 
 <section id="w1">
 <svg id="s1" viewBox="0 0 900 440">
@@ -30,12 +35,41 @@ svg text{font:600 17px system-ui,sans-serif;fill:#1E293B}
 <circle id="guide" cx="450" cy="220" fill="none" stroke="#94a3b8" stroke-dasharray="4 6" visibility="hidden"/>
 <circle id="c" cx="450" cy="220" fill="none" stroke="#1E293B" stroke-width="3"/>
 <circle id="hit" class="grab" cx="450" cy="220"/>
-<g id="gd"><line id="ld" pathLength="1" stroke="#DC2626" stroke-width="3.5"/><text id="td" style="fill:#DC2626">d</text><circle id="hd" class="handle" r="7" fill="#DC2626"/><circle id="hd2" r="7" fill="#DC2626"/><text id="pB"></text><text id="pC"></text></g>
-<g id="gr"><line id="lr" pathLength="1" stroke="#2563EB" stroke-width="3.5"/><text id="tr" style="fill:#2563EB">r</text><circle id="hr" class="handle" r="7" fill="#2563EB"/><text id="pA"></text><line id="lrHit" class="handle" stroke="transparent" stroke-width="30" pointer-events="stroke"/><circle id="hrHit" class="handle" r="22" fill="transparent" pointer-events="all"/></g>
-<circle cx="450" cy="220" r="5"/><text x="430" y="243">O</text>
+
+<g id="gd">
+<line id="ld" pathLength="1" stroke="#DC2626" stroke-width="3.5"/>
+<text id="td" style="fill:#DC2626">d</text>
+<circle id="hd" class="handle" r="7" fill="#DC2626"/>
+<circle id="hd2" r="7" fill="#DC2626"/>
+<text id="pB"></text>
+<text id="pC"></text>
+</g>
+
+<g id="gr">
+<line id="lr" pathLength="1" stroke="#2563EB" stroke-width="3.5"/>
+<text id="tr" style="fill:#2563EB">r</text>
+<circle id="hr" class="handle" r="7" fill="#2563EB"/>
+<text id="pA"></text>
+<line id="lrHit" class="handle" stroke="transparent" stroke-width="30" pointer-events="stroke"/>
+<circle id="hrHit" class="handle" r="22" fill="transparent" pointer-events="all"/>
+</g>
+
+<circle cx="450" cy="220" r="5"/>
+<text x="430" y="243">O</text>
+
+<text x="20" y="30" style="font-size:15px;fill:#64748b">
+1 клітинка = 1 см
+</text>
 </svg>
-<div class="row"><button id="br">Провести радіус</button><button id="bd">Провести діаметр</button><button id="reset1">Скинути</button></div>
-<div class="val" id="vr" style="color:#2563EB"></div><div class="val" id="vd" style="color:#DC2626"></div>
+
+<div class="row">
+<button id="br">Провести радіус</button>
+<button id="bd">Провести діаметр</button>
+<button id="reset1">Скинути</button>
+</div>
+
+<div class="val" id="vr" style="color:#2563EB"></div>
+<div class="val" id="vd" style="color:#DC2626"></div>
 </section>
 
 <section id="w2" hidden>
@@ -45,86 +79,335 @@ svg text{font:600 17px system-ui,sans-serif;fill:#1E293B}
 <path id="rest" fill="none" stroke="#059669" stroke-width="4"/>
 <line id="flat" stroke="#059669" stroke-width="5"/>
 <line id="spoke" stroke="#2563EB" stroke-width="3"/>
-<circle id="mid" r="4"/><text id="tO">O</text>
+<circle id="mid" r="4"/>
+<text id="tO">O</text>
 <circle id="hit2" class="grab"/>
 </svg>
-<div class="row"><button id="cut">Розрізати коло</button><button id="reset2">Скинути</button></div>
-<div class="val" id="r2" style="color:#2563EB"></div><div class="val" id="d2" style="color:#DC2626"></div><div class="val" id="len" style="color:#059669"></div>
+
+<div class="row">
+<button id="cut">Розрізати коло</button>
+<button id="reset2">Скинути</button>
+</div>
+
+<div class="val" id="r2" style="color:#2563EB"></div>
+<div class="val" id="d2" style="color:#DC2626"></div>
+<div class="val" id="len" style="color:#059669"></div>
 </section>
 </main>
+
 <script>
-const $=id=>document.getElementById(id), set=(id,o)=>{for(const k in o)$(id).setAttribute(k,o[k])};
+const $=id=>document.getElementById(id);
+const set=(id,o)=>{
+  for(const k in o)$(id).setAttribute(k,o[k]);
+};
+
 const fmt=n=>(Number.isInteger(n)?String(n):n.toFixed(2)).replace('.',',');
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const U=38, O={x:450,y:220}, K=20, X0=140, Y=270;
-const app={r:2}, w1={r:false,d:false,ar:-35*Math.PI/180,ad:0}, w2={t:0,raf:0};
+
+const U=38,O={x:450,y:220},K=20,X0=140,Y=270;
+
+const app={r:2};
+const w1={r:false,d:false,ar:-35*Math.PI/180,ad:0};
+const w2={t:0,raf:0};
 
 function draw1(){
-  const R=app.r*U, at=(a,k=1)=>({x:O.x+k*R*Math.cos(a),y:O.y+k*R*Math.sin(a)});
+  const R=app.r*U;
+
+  const at=(a,k=1)=>({
+    x:O.x+k*R*Math.cos(a),
+    y:O.y+k*R*Math.sin(a)
+  });
+
   for(const id of ['c','hit','guide'])set(id,{r:R});
-  const a=at(w1.ar), b=at(w1.ad), c=at(w1.ad,-1), mr=at(w1.ar,.55), md=at(w1.ad,-.55);
-  set('lr',{x1:O.x,y1:O.y,x2:a.x,y2:a.y});set('hr',{cx:a.x,cy:a.y});set('hrHit',{cx:a.x,cy:a.y});set('lrHit',{x1:O.x,y1:O.y,x2:a.x,y2:a.y});set('tr',{x:mr.x-4,y:mr.y-9});
-  set('ld',{x1:c.x,y1:c.y,x2:b.x,y2:b.y});set('hd',{cx:b.x,cy:b.y});set('td',{x:md.x-4,y:md.y+22});
+
+  const a=at(w1.ar);
+  const b=at(w1.ad);
+  const c=at(w1.ad,-1);
+  const mr=at(w1.ar,.55);
+  const md=at(w1.ad,-.55);
+
+  set('lr',{
+    x1:O.x,y1:O.y,x2:a.x,y2:a.y
+  });
+
+  set('hr',{cx:a.x,cy:a.y});
+  set('hrHit',{cx:a.x,cy:a.y});
+
+  set('lrHit',{
+    x1:O.x,y1:O.y,x2:a.x,y2:a.y
+  });
+
+  set('tr',{x:mr.x-4,y:mr.y-9});
+
+  set('ld',{
+    x1:c.x,y1:c.y,x2:b.x,y2:b.y
+  });
+
+  set('hd',{cx:b.x,cy:b.y});
+  set('td',{x:md.x-4,y:md.y+22});
   set('hd2',{cx:c.x,cy:c.y});
-  for(const [id,name,ang,k] of [['pA','A',w1.ar,1],['pB','B',w1.ad,-1],['pC','C',w1.ad,1]]){const q=at(ang,k*(1+22/R));set(id,{x:q.x-6,y:q.y+6});$(id).textContent=name}
-  $('gr').style.display=w1.r?'':'none';$('gd').style.display=w1.d?'':'none';
-  $('br').classList.toggle('on',w1.r);$('bd').classList.toggle('on',w1.d);
-  $('vr').textContent=w1.r?`r = ${app.r}`:'';$('vd').textContent=w1.d?`d = ${2*app.r}`:'';
+
+  for(const [id,name,ang,k] of [
+    ['pA','A',w1.ar,1],
+    ['pB','B',w1.ad,-1],
+    ['pC','C',w1.ad,1]
+  ]){
+    const q=at(ang,k*(1+22/R));
+    set(id,{x:q.x-6,y:q.y+6});
+    $(id).textContent=name;
+  }
+
+  $('gr').style.display=w1.r?'':'none';
+  $('gd').style.display=w1.d?'':'none';
+
+  $('br').classList.toggle('on',w1.r);
+  $('bd').classList.toggle('on',w1.d);
+
+  $('vr').textContent=w1.r?`r = ${app.r} см`:'';
+  $('vd').textContent=w1.d?`d = ${2*app.r} см`:'';
 }
+
 function toggle(k){
-  w1[k]=!w1[k];const l=$('l'+k);l.classList.remove('draw');
-  draw1();if(w1[k]){l.getBoundingClientRect();l.classList.add('draw')}
+  w1[k]=!w1[k];
+
+  const l=$('l'+k);
+  l.classList.remove('draw');
+
+  draw1();
+
+  if(w1[k]){
+    l.getBoundingClientRect();
+    l.classList.add('draw');
+  }
 }
+
 function draw2(){
-  const R=app.r*K, th=2*Math.PI*w2.t, cx=X0+R*th, cy=Y-R, L=2*Math.PI*R;
-  set('ghost',{cx,cy,r:R});set('hit2',{cx,cy,r:R});set('mid',{cx,cy});set('tO',{x:cx-20,y:cy-6});
-  set('rest',{d:`M${cx} ${Y}A${R} ${R} 0 1 0 ${cx} ${cy-R}A${R} ${R} 0 1 0 ${cx} ${Y}`,'stroke-dasharray':`${L*(1-w2.t)} ${L}`,visibility:w2.t===1?'hidden':'visible'});
-  set('flat',{x1:X0,y1:Y,x2:X0+R*th,y2:Y});
-  const a=Math.PI/2+th;set('spoke',{x1:cx,y1:cy,x2:cx+R*Math.cos(a),y2:cy+R*Math.sin(a)});
-  $('r2').textContent=`r = ${app.r}`;$('d2').textContent=`d = ${2*app.r}`;
+  const R=app.r*K;
+  const th=2*Math.PI*w2.t;
+  const cx=X0+R*th;
+  const cy=Y-R;
+  const L=2*Math.PI*R;
+
+  set('ghost',{cx,cy,r:R});
+  set('hit2',{cx,cy,r:R});
+  set('mid',{cx,cy});
+  set('tO',{x:cx-20,y:cy-6});
+
+  set('rest',{
+    d:`M${cx} ${Y}A${R} ${R} 0 1 0 ${cx} ${cy-R}A${R} ${R} 0 1 0 ${cx} ${Y}`,
+    'stroke-dasharray':`${L*(1-w2.t)} ${L}`,
+    visibility:w2.t===1?'hidden':'visible'
+  });
+
+  set('flat',{
+    x1:X0,y1:Y,
+    x2:X0+R*th,y2:Y
+  });
+
+  const a=Math.PI/2+th;
+
+  set('spoke',{
+    x1:cx,y1:cy,
+    x2:cx+R*Math.cos(a),
+    y2:cy+R*Math.sin(a)
+  });
+
+  $('r2').textContent=`r = ${app.r} см`;
+  $('d2').textContent=`d = ${2*app.r} см`;
+
   const C=(2*3.14*app.r).toFixed(2).replace('.',',');
-  $('len').textContent=w2.t===1?`C ≈ ${C}`:'';
+
+  $('len').textContent=
+    w2.t===1?`C ≈ ${C} см`:'';
 }
-const render=()=>{draw1();draw2()};
-function stop(){cancelAnimationFrame(w2.raf)}
+
+const render=()=>{
+  draw1();
+  draw2();
+};
+
+function stop(){
+  cancelAnimationFrame(w2.raf);
+}
+
 function animate(to){
-  stop();const from=w2.t, ms=3500*Math.abs(to-from);let start;
+  stop();
+
+  const from=w2.t;
+  const ms=3500*Math.abs(to-from);
+
+  let start;
+
   if(!ms)return;
-  const f=now=>{start??=now;const q=Math.min((now-start)/ms,1);w2.t=q===1?to:from+(to-from)*q;draw2();if(q<1)w2.raf=requestAnimationFrame(f)};
+
+  const f=now=>{
+    start??=now;
+
+    const q=Math.min((now-start)/ms,1);
+
+    w2.t=q===1?to:from+(to-from)*q;
+
+    draw2();
+
+    if(q<1)w2.raf=requestAnimationFrame(f);
+  };
+
   w2.raf=requestAnimationFrame(f);
 }
-function setR(r){r=clamp(r,1,5);if(r===app.r)return;stop();app.r=r;w2.t=0;render()}
 
-// сітка: 1 клітинка = 1 одиниця
+function setR(r){
+  r=clamp(r,1,5);
+
+  if(r===app.r)return;
+
+  stop();
+
+  app.r=r;
+  w2.t=0;
+
+  render();
+}
+
+// Сітка: 1 клітинка = 1 см
 let g='';
-for(let x=O.x%U;x<=900;x+=U)g+=`M${x} 0V440`;
-for(let y=O.y%U;y<=440;y+=U)g+=`M0 ${y}H900`;
+
+for(let x=O.x%U;x<=900;x+=U){
+  g+=`M${x} 0V440`;
+}
+
+for(let y=O.y%U;y<=440;y+=U){
+  g+=`M0 ${y}H900`;
+}
+
 set('grid',{d:g});
+
+// Координатна вісь
 let ax=`<path d="M${X0-10} ${Y}H${X0+32*K+10}" stroke="#94a3b8"/>`;
-for(let i=0;i<=32;i++)ax+=`<path d="M${X0+i*K} ${Y-4}v8" stroke="#94a3b8"/><text x="${X0+i*K}" y="${Y+22}" text-anchor="middle" style="font-size:11px">${i}</text>`;
-ax+=`<path d="M${X0} ${Y-10}v20" stroke="#1E293B" stroke-width="3"/>`;
+
+for(let i=0;i<=32;i++){
+  ax+=`
+    <path d="M${X0+i*K} ${Y-4}v8" stroke="#94a3b8"/>
+    <text x="${X0+i*K}" y="${Y+22}" text-anchor="middle"
+      style="font-size:11px">${i}</text>
+  `;
+}
+
+ax+=`
+  <path d="M${X0} ${Y-10}v20"
+    stroke="#1E293B" stroke-width="3"/>
+  <text x="${X0+32*K+15}" y="${Y+5}"
+    style="font-size:14px">см</text>
+`;
+
 $('axis').innerHTML=ax;
 
-function point(svg,e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+function point(svg,e){
+  return new DOMPoint(e.clientX,e.clientY)
+    .matrixTransform(svg.getScreenCTM().inverse());
+}
+
 function drag(svg,el,move){
   el.addEventListener('pointerdown',e=>{
-    e.preventDefault();svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+
+    svg.setPointerCapture(e.pointerId);
+
     const mv=ev=>move(point(svg,ev));
-    const up=()=>{$('guide').setAttribute('visibility','hidden');svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);svg.removeEventListener('pointercancel',up)};
-    svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+
+    const up=()=>{
+      $('guide').setAttribute('visibility','hidden');
+
+      svg.removeEventListener('pointermove',mv);
+      svg.removeEventListener('pointerup',up);
+      svg.removeEventListener('pointercancel',up);
+    };
+
+    svg.addEventListener('pointermove',mv);
+    svg.addEventListener('pointerup',up);
+    svg.addEventListener('pointercancel',up);
   });
 }
-drag($('s1'),$('hit'),p=>{$('guide').setAttribute('visibility','visible');setR(Math.round(Math.hypot(p.x-O.x,p.y-O.y)/U))});
-drag($('s1'),$('gr'),p=>{w1.ar=Math.atan2(p.y-O.y,p.x-O.x);$('lr').classList.remove('draw');draw1()});
-drag($('s1'),$('hd'),p=>{w1.ad=Math.atan2(p.y-O.y,p.x-O.x);$('ld').classList.remove('draw');draw1()});
-drag($('s2'),$('hit2'),p=>{const c=$('hit2');setR(Math.round(Math.hypot(p.x-c.getAttribute('cx'),p.y-c.getAttribute('cy'))/K))});
 
-function tab(n){stop();$('w1').hidden=n!==1;$('w2').hidden=n!==2;$('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2);render()}
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
-$('br').onclick=()=>toggle('r');$('bd').onclick=()=>toggle('d');
-$('reset1').onclick=()=>{Object.assign(w1,{r:false,d:false,ar:-35*Math.PI/180,ad:0});app.r=2;w2.t=0;render()};
+drag($('s1'),$('hit'),p=>{
+  $('guide').setAttribute('visibility','visible');
+
+  setR(
+    Math.round(
+      Math.hypot(p.x-O.x,p.y-O.y)/U
+    )
+  );
+});
+
+drag($('s1'),$('gr'),p=>{
+  w1.ar=Math.atan2(p.y-O.y,p.x-O.x);
+
+  $('lr').classList.remove('draw');
+
+  draw1();
+});
+
+drag($('s1'),$('hd'),p=>{
+  w1.ad=Math.atan2(p.y-O.y,p.x-O.x);
+
+  $('ld').classList.remove('draw');
+
+  draw1();
+});
+
+drag($('s2'),$('hit2'),p=>{
+  const c=$('hit2');
+
+  setR(
+    Math.round(
+      Math.hypot(
+        p.x-c.getAttribute('cx'),
+        p.y-c.getAttribute('cy')
+      )/K
+    )
+  );
+});
+
+function tab(n){
+  stop();
+
+  $('w1').hidden=n!==1;
+  $('w2').hidden=n!==2;
+
+  $('t1').classList.toggle('on',n===1);
+  $('t2').classList.toggle('on',n===2);
+
+  render();
+}
+
+$('t1').onclick=()=>tab(1);
+$('t2').onclick=()=>tab(2);
+
+$('br').onclick=()=>toggle('r');
+$('bd').onclick=()=>toggle('d');
+
+$('reset1').onclick=()=>{
+  Object.assign(w1,{
+    r:false,
+    d:false,
+    ar:-35*Math.PI/180,
+    ad:0
+  });
+
+  app.r=2;
+  w2.t=0;
+
+  render();
+};
+
 $('cut').onclick=()=>animate(1);
-$('reset2').onclick=()=>{stop();w2.t=0;draw2()};
+
+$('reset2').onclick=()=>{
+  stop();
+  w2.t=0;
+  draw2();
+};
+
 render();
 </script>
 </body>
